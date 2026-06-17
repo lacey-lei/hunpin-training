@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>婚品业务新人训</title>
+<style>
+:root {
+  --primary: #c41e3a;
+  --primary-light: #fef0f2;
+  --gold: #b8860b;
+  --gold-light: #fff8e7;
+  --bg: #faf8f5;
+  --card: #ffffff;
+  --text: #2c2c2c;
+  --text-secondary: #6b6b6b;
+  --border: #e8e0d5;
+  --success: #2d8a4e;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height:1.6; min-height:100vh }
+.container { max-width: 960px; margin:0 auto; padding: 20px }
+
+/* ===== LOGIN OVERLAY ===== */
+.login-overlay { position:fixed; inset:0; background:linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); display:flex; align-items:center; justify-content:center; z-index:1000 }
+.login-card { background:var(--card); border-radius:16px; padding:40px; width:420px; max-width:90vw; box-shadow:0 20px 60px rgba(0,0,0,0.3) }
+.login-card h2 { text-align:center; font-size:24px; color:var(--primary); margin-bottom:4px }
+.login-card .subtitle { text-align:center; font-size:13px; color:var(--text-secondary); margin-bottom:28px }
+.login-field { margin-bottom:16px }
+.login-field label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:#555 }
+.login-field input { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:8px; font-size:15px; transition:border-color .2s }
+.login-field input:focus { outline:none; border-color:var(--primary) }
+.login-error { background:#fef0f0; color:var(--danger); font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:16px; display:none }
+.login-success { background:#e8f5e9; color:var(--success); font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:16px; display:none }
+.login-mode-switch { text-align:center; font-size:13px; margin-top:16px; color:var(--text-secondary) }
+.login-mode-switch a { color:var(--primary); cursor:pointer; text-decoration:underline; font-weight:600 }
+.register-fields { display:none }
+.login-hint { text-align:center; font-size:12px; color:var(--text-secondary); margin-top:16px; line-height:1.8 }
+.login-hint code { background:#f5f2ed; padding:2px 6px; border-radius:4px; font-size:11px }
+
+/* ===== HEADER ===== */
+.header { text-align:center; padding:40px 20px 30px; background:linear-gradient(135deg, #c41e3a 0%, #a01830 100%); color:#fff; border-radius:0 0 20px 20px; margin-bottom:24px; position:relative }
+.header h1 { font-size:28px; margin-bottom:6px }
+.header p { opacity:0.85; font-size:15px }
+.user-bar { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.2) }
+.user-info { font-size:13px; opacity:0.85 }
+.user-info .role-tag { display:inline-block; padding:1px 8px; border-radius:8px; font-size:11px; font-weight:600; margin-left:6px }
+.role-admin { background:#fff; color:var(--primary) }
+.role-trainee { background:rgba(255,255,255,0.2); color:#fff }
+.logout-link { color:#fff; font-size:12px; cursor:pointer; text-decoration:underline; opacity:0.7 }
+.logout-link:hover { opacity:1 }
+
+/* Tab Nav */
+.tab-nav { display:flex; gap:4px; margin-bottom:24px; background:var(--card); border-radius:var(--radius); padding:4px; box-shadow:var(--shadow); overflow-x:auto }
+.tab-btn { flex:1; min-width:fit-content; padding:12px 16px; border:none; background:none; border-radius:10px; cursor:pointer; font-size:14px; font-weight:500; color:var(--text-secondary); transition:all .2s; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap }
+.tab-btn:hover { background:#f5f2ed }
+.tab-btn.active { background:var(--primary); color:#fff }
+.tab-btn.admin-only { display:none }
+.tab-btn.admin-only.visible { display:flex }
+.tab-icon { font-size:20px }
+
+/* Panels */
+.panel { display:none }
+.panel.active { display:block }
+
+/* Knowledge Module */
+.knowledge-sidebar { display:grid; grid-template-columns:220px 1fr; gap:20px; min-height:500px }
+.knowledge-nav { background:var(--card); border-radius:var(--radius); padding:12px 0; box-shadow:var(--shadow); height:fit-content; position:sticky; top:20px }
+.knowledge-nav-item { display:block; width:100%; text-align:left; padding:10px 20px; border:none; background:none; cursor:pointer; font-size:14px; color:var(--text-secondary); border-left:3px solid transparent; transition:all .15s }
+.knowledge-nav-item:hover { background:#faf7f3; color:var(--text) }
+.knowledge-nav-item.active { border-left-color:var(--primary); color:var(--primary); background:var(--primary-light); font-weight:600 }
+.knowledge-content { background:var(--card); border-radius:var(--radius); padding:28px; box-shadow:var(--shadow); max-height:70vh; overflow-y:auto }
+.knowledge-content h2 { font-size:22px; color:var(--primary); margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--primary-light) }
+.knowledge-content h3 { font-size:17px; margin:20px 0 10px; color:#444 }
+.knowledge-content p { margin-bottom:10px; font-size:15px }
+.knowledge-content ul { margin:8px 0 16px 18px }
+.knowledge-content li { margin-bottom:6px; font-size:14px }
+
+.info-card { background:#fdf8f3; border:1px solid #f0e4d0; border-radius:8px; padding:16px; margin:12px 0 }
+.info-card h4 { font-size:14px; color:var(--gold); margin-bottom:6px }
+.info-card p { font-size:14px; margin:0 }
+
+.compare-table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px }
+.compare-table th { background:var(--primary-light); color:var(--primary); padding:10px 14px; text-align:left; font-weight:600; border:1px solid #f0d0d0 }
+.compare-table td { padding:10px 14px; border:1px solid var(--border) }
+.compare-table tr:nth-child(even) td { background:#fdfbf9 }
+
+.tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:500 }
+.tag-hot { background:#fef0f2; color:var(--primary) }
+.tag-new { background:#e8f5e9; color:var(--success) }
+.tag-star { background:var(--gold-light); color:var(--gold) }
+
+/* Practice Module */
+.practice-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px }
+.practice-stats { display:flex; gap:16px }
+.stat-box { background:var(--card); border-radius:var(--radius); padding:14px 20px; box-shadow:var(--shadow); text-align:center }
+.stat-num { font-size:24px; font-weight:700; color:var(--primary) }
+.stat-label { font-size:12px; color:var(--text-secondary); margin-top:2px }
+
+.practice-card { background:var(--card); border-radius:var(--radius); padding:28px; box-shadow:var(--shadow); margin-bottom:20px }
+.scenario-tag { display:inline-block; padding:4px 12px; border-radius:12px; font-size:12px; margin-bottom:12px }
+.scenario-presale { background:#e8f0fe; color:#1a56db }
+.scenario-insale { background:var(--gold-light); color:var(--gold) }
+.scenario-aftersale { background:#fef0f2; color:var(--primary) }
+
+.customer-question { background:#fdf8f3; border:1px solid #f0e4d0; border-radius:8px; padding:18px; margin:16px 0; position:relative }
+.customer-question::before { content:'客户说'; position:absolute; top:-10px; left:14px; background:var(--gold); color:#fff; font-size:11px; padding:2px 10px; border-radius:10px }
+.customer-question p { font-size:15px; font-style:italic; color:#555; margin:4px 0 0 }
+
+.answer-area { margin:16px 0 }
+.answer-area textarea { width:100%; height:120px; border:2px solid var(--border); border-radius:8px; padding:14px; font-size:14px; font-family:inherit; line-height:1.7; resize:vertical; transition:border-color .2s }
+.answer-area textarea:focus { outline:none; border-color:var(--primary) }
+
+.model-answer { background:#f0faf3; border:1px solid #c8e6c9; border-radius:8px; padding:18px; margin-top:16px; display:none }
+.model-answer.show { display:block }
+.model-answer h4 { color:var(--success); margin-bottom:8px; font-size:14px }
+
+.practice-actions { display:flex; gap:10px; margin-top:12px }
+.btn { padding:10px 24px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s }
+.btn-sm { padding:6px 14px; font-size:12px }
+.btn-primary { background:var(--primary); color:#fff }
+.btn-primary:hover { background:#a01830 }
+.btn-outline { background:#fff; color:var(--primary); border:2px solid var(--primary) }
+.btn-outline:hover { background:var(--primary-light) }
+.btn-secondary { background:#f5f2ed; color:var(--text) }
+.btn-secondary:hover { background:#e8e0d5 }
+.btn-danger { background:#fff; color:var(--danger); border:1px solid #fcc }
+.btn-danger:hover { background:var(--danger); color:#fff }
+
+.feedback-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; margin-top:12px }
+.feedback-good { background:#e8f5e9; color:var(--success) }
+.feedback-improve { background:#fff3e0; color:var(--warning) }
+
+.practice-nav-row { display:flex; justify-content:space-between; align-items:center; margin-top:16px }
+
+/* Exam Module */
+.exam-intro { text-align:center; padding:40px }
+.exam-intro h2 { font-size:24px; margin-bottom:12px }
+.exam-intro p { color:var(--text-secondary); margin-bottom:8px }
+
+.exam-question { background:var(--card); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin-bottom:16px }
+.exam-question h4 { font-size:16px; margin-bottom:14px }
+.exam-question .q-type { font-size:11px; color:var(--text-secondary); margin-bottom:6px }
+.option { display:block; width:100%; text-align:left; padding:12px 16px; margin:6px 0; border:2px solid var(--border); border-radius:8px; background:#fff; cursor:pointer; font-size:14px; transition:all .15s }
+.option:hover { border-color:#ccc; background:#fafaf8 }
+.option.selected { border-color:var(--primary); background:var(--primary-light) }
+.option.correct { border-color:var(--success); background:#e8f5e9 !important }
+.option.wrong { border-color:var(--danger); background:#fef0f0 !important }
+
+.exam-result { text-align:center; padding:40px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow) }
+.exam-result .score { font-size:64px; font-weight:800; margin:16px 0 }
+.exam-result .grade { font-size:20px; font-weight:600 }
+.grade-pass { color:var(--success) }
+.grade-fail { color:var(--danger) }
+
+.progress-bar { height:4px; background:var(--border); border-radius:2px; margin-bottom:20px }
+.progress-fill { height:100%; background:var(--primary); border-radius:2px; transition:width .3s }
+
+/* ===== ADMIN PANEL ===== */
+.admin-dashboard h2 { font-size:22px; margin-bottom:20px; color:var(--primary) }
+.admin-section { background:var(--card); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin-bottom:20px }
+.admin-section h3 { font-size:17px; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border) }
+
+.trainee-table { width:100%; border-collapse:collapse; font-size:14px }
+.trainee-table th { text-align:left; padding:10px 14px; border-bottom:2px solid var(--border); color:var(--text-secondary); font-weight:600; font-size:12px; white-space:nowrap }
+.trainee-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle }
+.trainee-table tr:hover td { background:#fdfbf9 }
+
+.status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px }
+.status-pass { background:var(--success) }
+.status-fail { background:var(--danger) }
+.status-none { background:#ccc }
+
+.empty-state { text-align:center; padding:40px; color:var(--text-secondary) }
+.empty-state .icon { font-size:48px; margin-bottom:12px }
+
+.add-trainee-form { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap }
+.add-trainee-form input { padding:10px 14px; border:2px solid var(--border); border-radius:8px; font-size:14px; flex:1; min-width:120px }
+.add-trainee-form input:focus { outline:none; border-color:var(--primary) }
+
+.admin-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:20px }
+
+/* Responsive */
+@media(max-width:768px) {
+  .knowledge-sidebar { grid-template-columns:1fr }
+  .knowledge-nav { position:static; display:flex; overflow-x:auto; padding:8px }
+  .knowledge-nav-item { white-space:nowrap; border-left:none; border-bottom:2px solid transparent; flex-shrink:0 }
+  .knowledge-nav-item.active { border-left:none; border-bottom-color:var(--primary) }
+  .tab-btn { font-size:13px; padding:10px 8px }
+  .practice-stats { flex-wrap:wrap }
+  .add-trainee-form { flex-direction:column }
+  .admin-stats { grid-template-columns:repeat(2, 1fr) }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN OVERLAY ===== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h2 id="loginTitle">婚品业务 · 新人训</h2>
+    <p class="subtitle">货员通 B2B 供应链平台</p>
+    <div class="login-error" id="loginError">账号或密码错误</div>
+    <div class="login-success" id="loginSuccess">注册成功，请登录</div>
+    <div class="register-fields" id="registerFields">
+      <div class="login-field">
+        <label>姓名</label>
+        <input type="text" id="regName" placeholder="请输入真实姓名" autocomplete="off">
+      </div>
+    </div>
+    <div class="login-field">
+      <label>账号</label>
+      <input type="text" id="loginUser" placeholder="请输入账号" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>密码</label>
+      <input type="password" id="loginPass" placeholder="请输入密码" onkeydown="if(event.key==='Enter')doSubmit()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px" onclick="doSubmit()" id="submitBtn">登 录</button>
+    <div class="login-mode-switch">
+      <span id="switchText">没有账号？</span> <a id="switchLink" onclick="toggleMode()">立即注册</a>
+    </div>
+    <div class="login-hint">
+      管理员账号：<code>admin</code> / <code>hunliji2026</code><br>
+      学员请自行注册或联系管理员添加
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="container" id="mainApp" style="display:none">
+  <div class="header">
+    <h1>婚品业务 · 新人训</h1>
+    <p>货员通 — 一站式喜糖伴手礼B2B供应链平台</p>
+    <div class="user-bar">
+      <span class="user-info">👤 <strong id="displayName">-</strong><span class="role-tag" id="displayRole">-</span></span>
+      <span class="logout-link" onclick="doLogout()">退出登录</span>
+    </div>
+  </div>
+
+  <div class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-panel="knowledge"><span class="tab-icon">📚</span> 知识学习</button>
+    <button class="tab-btn" data-panel="practice"><span class="tab-icon">🎯</span> 模拟练习</button>
+    <button class="tab-btn" data-panel="exam"><span class="tab-icon">📝</span> 通关考试</button>
+    <button class="tab-btn admin-only" data-panel="admin" id="adminTab"><span class="tab-icon">⚙️</span> 管理后台</button>
+  </div>
+
+  <!-- Knowledge Panel -->
+  <div class="panel active" id="panel-knowledge">
+    <div class="knowledge-sidebar">
+      <div class="knowledge-nav" id="knowledgeNav">
+        <button class="knowledge-nav-item active" data-section="company">公司介绍</button>
+        <button class="knowledge-nav-item" data-section="industry">行业知识</button>
+        <button class="knowledge-nav-item" data-section="products">主推产品</button>
+        <button class="knowledge-nav-item" data-section="presale">售前话术</button>
+        <button class="knowledge-nav-item" data-section="insale">售中话术</button>
+        <button class="knowledge-nav-item" data-section="aftersale">售后话术</button>
+      </div>
+      <div class="knowledge-content" id="knowledgeContent"></div>
+    </div>
+  </div>
+
+  <!-- Practice Panel -->
+  <div class="panel" id="panel-practice">
+    <div class="practice-header">
+      <div class="practice-stats">
+        <div class="stat-box"><div class="stat-num" id="practiceDone">0</div><div class="stat-label">已练习</div></div>
+        <div class="stat-box"><div class="stat-num" id="practiceTotal">8</div><div class="stat-label">总场景</div></div>
+      </div>
+      <button class="btn btn-outline" onclick="resetPractice()">重新开始</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="practiceProgress" style="width:0%"></div></div>
+    <div id="practiceCard"></div>
+  </div>
+
+  <!-- Exam Panel -->
+  <div class="panel" id="panel-exam">
+    <div id="examContainer"></div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="panel" id="panel-admin">
+    <div class="admin-dashboard" id="adminDashboard"></div>
+  </div>
+</div>
+
+<script>
+// ==================== API CLIENT ====================
+let authToken = null;
+let currentUser = null;
+
+function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  return fetch(path, { ...options, headers: { ...headers, ...(options.headers || {}) } })
+    .then(r => r.json().then(data => ({ status: r.status, data })));
+}
+
+// ==================== AUTH ====================
+let isRegisterMode = false;
+
+function toggleMode() {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById('loginTitle').textContent = isRegisterMode ? '学员注册' : '婚品业务 · 新人训';
+  document.getElementById('registerFields').style.display = isRegisterMode ? 'block' : 'none';
+  document.getElementById('submitBtn').textContent = isRegisterMode ? '注 册' : '登 录';
+  document.getElementById('switchText').textContent = isRegisterMode ? '已有账号？' : '没有账号？';
+  document.getElementById('switchLink').textContent = isRegisterMode ? '返回登录' : '立即注册';
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginSuccess').style.display = 'none';
+}
+
+async function doSubmit() {
+  if (isRegisterMode) return doRegister();
+  return doLogin();
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginError');
+  const sucEl = document.getElementById('loginSuccess');
+  errEl.style.display = 'none';
+  sucEl.style.display = 'none';
+
+  if (!name || !username || !password) {
+    errEl.textContent = '请填写完整信息';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (password.length < 4) {
+    errEl.textContent = '密码至少4位';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const { status, data } = await api('/api/register', {
+    method: 'POST',
+    body: JSON.stringify({ username, password, name })
+  });
+
+  if (status === 200) {
+    authToken = data.token;
+    currentUser = data.user;
+    sucEl.textContent = '注册成功！正在进入系统...';
+    sucEl.style.display = 'block';
+    setTimeout(() => enterApp(), 800);
+  } else {
+    errEl.textContent = data.error || '注册失败';
+    errEl.style.display = 'block';
+  }
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+
+  if (!username || !password) {
+    errEl.textContent = '请输入账号和密码';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const { status, data } = await api('/api/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password })
+  });
+
+  if (status === 200) {
+    authToken = data.token;
+    currentUser = data.user;
+    enterApp();
+  } else {
+    errEl.textContent = data.error || '账号或密码错误';
+    errEl.style.display = 'block';
+  }
+}
+
+function enterApp() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('displayName').textContent = currentUser.name || currentUser.username;
+  document.getElementById('displayRole').textContent = currentUser.role === 'admin' ? '管理员' : '学员';
+  document.getElementById('displayRole').className = 'role-tag ' + (currentUser.role === 'admin' ? 'role-admin' : 'role-trainee');
+
+  const adminTab = document.getElementById('adminTab');
+  if (currentUser.role === 'admin') adminTab.classList.add('visible');
+  else adminTab.classList.remove('visible');
+
+  knowledgeContent.innerHTML = knowledgeData.company;
+  loadAndRenderPractice();
+  renderExam();
+  if (currentUser.role === 'admin') renderAdminDashboard();
+}
+
+function doLogout() {
+  authToken = null;
+  currentUser = null;
+  examStarted = false;
+  examSubmitted = false;
+  userAnswers = {};
+  currentPracticeIndex = 0;
+  practiceCompleted = [];
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('.tab-btn[data-panel="knowledge"]').classList.add('active');
+  document.getElementById('panel-knowledge').classList.add('active');
+}
+
+// ==================== DATA ====================
+const knowledgeData = { company: `<h2>公司介绍</h2><h3>货员通是什么？</h3><p>货员通是<strong>婚礼纪旗下一站式喜糖伴手礼B2B供应链平台</strong>。婚礼纪是全国最大的结婚服务平台（80%新人备婚选择），货员通覆盖全类目2000+商品，合作全国10000+商家，是全国最大的喜糖伴手礼平台——<strong>每25秒1个商家下单</strong>，含100+独家商品，主要省区设分仓，逐步实现全城配送。</p><h3>一句话介绍</h3><div class="info-card"><p>"货员通是婚礼纪旗下一站式喜糖伴手礼B2B供应链平台，覆盖全类目2000+商品，合作全国10000+商家，每25秒1个商家下单，含100+独家商品。"</p></div><h3>vs 全国供应商（洛可、糖潮、超伦）</h3><table class="compare-table"><tr><th>维度</th><th>竞品</th><th>货员通优势</th></tr><tr><td>产品</td><td>爆款逻辑，2-3个好品牌，品类单一</td><td><span class="tag tag-hot">全品类覆盖</span>，上新快（独家品多）</td></tr><tr><td>服务</td><td>无本地团队、售后无担责</td><td>产品严选链路清晰，<span class="tag tag-star">售后可溯源担责</span></td></tr><tr><td>成本</td><td>运费门槛高、基本不开票</td><td>可开<span class="tag tag-new">增值税专票</span>，合规</td></tr><tr><td>账期</td><td>现款现结</td><td>现款现结，充值享优惠</td></tr></table><h3>vs 本地经销商</h3><table class="compare-table"><tr><th>维度</th><th>本地经销商</th><th>货员通优势</th></tr><tr><td>产品</td><td>一般只有食品类，每家铺样较卷</td><td><span class="tag tag-hot">全品类覆盖</span>，上新快（独家品多）</td></tr><tr><td>服务</td><td><span class="tag tag-new">本地配送次日达</span></td><td>产品严选链路清晰，<span class="tag tag-star">售后可溯源担责</span></td></tr><tr><td>发票</td><td>无票</td><td>可开<span class="tag tag-new">增值税专票</span>，合规</td></tr><tr><td>账期</td><td><span class="tag tag-new">一般都有账期</span></td><td>现款现结，充值享优惠</td></tr></table><h3>vs 1688</h3><p><strong>1688劣势：</strong>真假参半、效期无保障、品类不全、C端比价重灾区</p><p><strong>货员通优势：</strong><span class="tag tag-star">正品保障</span>、时效稳定、无C端比价、本地服务支持</p><h3>核心竞争优势总结</h3><ul><li><strong>产品品类丰富：</strong>海量商品池，几千款产品</li><li><strong>持续开发新品：</strong>专门招商团队，每月上新网红爆款</li><li><strong>定制服务：</strong>礼盒加文字烫印等</li><li><strong>品质保证：</strong>正品证明、假一赔十，破损漏发无条件退换</li><li><strong>全网渠道：</strong>帮商家消化滞销品，双赢合作</li><li><strong>强大招商：</strong>海量供应商，找货能力强</li></ul>`,
+
+industry: `<h2>行业知识</h2><h3>一、商家分类</h3><div class="info-card"><h4>喜铺</h4><p>主要做喜糖生意，集中在批发市场。均价低，父母辈喜欢去。礼盒/糖巧/盒装食品有固定渠道，拿货价低。主要靠产品差价或贴牌赚钱。</p><p><strong>商家画像：</strong>年龄40+，夫妻店为主，思维传统，毛利低，主要走批发走量</p><p><strong>拜访转化率：</strong>20-30%（最好50-60%）</p><p><strong>找客户渠道：</strong>高德地图搜"喜铺""喜糖"</p></div><div class="info-card"><h4>伴手礼店</h4><p>以伴手礼生意为主，一般在市中心写字楼/街边店。年轻人喜欢，服务体验优于喜铺。靠产品搭配+网红产品吸引客户，价格较高。也承接商务礼。</p><p><strong>商家画像：</strong>90后为主，好沟通，定制化服务，毛利高。</p><p><strong>拜访转化率：</strong>50-60%（最好80%）</p><p><strong>KP：</strong>小店是老板，大店问采购负责人</p><p><strong>找客户渠道：</strong>点评、高德地图、小红书</p></div><h3>客户价位分层</h3><table class="compare-table"><tr><th>客户类型</th><th>主推</th><th>价位</th></tr><tr><td>传统喜糖铺子</td><td>喜糖盒</td><td>10元左右为主</td></tr><tr><td>高端喜糖铺子</td><td>喜糖盒+低端礼盒</td><td>20以下为主</td></tr><tr><td>普通伴手礼店</td><td>所有价位</td><td>20-30左右为主</td></tr><tr><td>高端连锁伴手礼店</td><td>高端礼盒</td><td>30以上为主</td></tr></table><h3>二、产品类型</h3><p><strong>桌糖：</strong>价位5-10元，喜糖盒+6-18颗糖，一般300-1000份，毛利10-20%。</p><p><strong>伴手礼：</strong>结婚伴手礼均价30-50元，4-8样东西。使用最多区域：江、浙、川渝。一般100-300份。伴手礼毛利40-60%。</p><h3>三、产品大类</h3><ul><li><strong>巧克力：</strong>第一品类，高端：歌帝梵/Patchi（2元+/颗）、中端：费列罗/瑞士莲（1-2元/颗）、低端：德芙/好时（1元以下）</li><li><strong>糖果：</strong>奶糖/水果糖/夹心糖/枣类。知名品牌：徐福记/旺仔/悠哈/大白兔/不二家</li><li><strong>盒装+小包食品：</strong>饼干/糖果/布丁/肉脯/蛋卷/蛋糕/枣类/薯片。价格2-5元</li><li><strong>日化用品：</strong>香皂/护手霜/香薰/牙膏。校期长利润高</li><li><strong>茶类咖啡：</strong>伴手礼新品类，年轻客户首选喜茶/乐乐茶</li><li><strong>软饮酒类：</strong>梅见用量最大，知名品牌价格高利润高</li><li><strong>礼盒：</strong>糖盒3-5毛/个，礼盒5-15元。材质：纸盒/绒布/亚克力/PVC</li></ul><h3>加盟品牌合作数据</h3><table class="compare-table"><tr><th>加盟店</th><th>已合作</th><th>总量</th></tr><tr><td>爱哆哆</td><td>31</td><td>150</td></tr><tr><td>爱的给予</td><td>85</td><td>240</td></tr><tr><td>上上喜</td><td>67</td><td>150</td></tr><tr><td>鲸喜礼</td><td>123</td><td>250</td></tr><tr><td>花浔</td><td>140</td><td>200</td></tr><tr><td>盒锦记</td><td>74</td><td>130</td></tr></table>`,
+
+products: `<h2>2026年主推品（独家）</h2><h3>诺梵 — 巧克力 <span class="tag tag-hot">年度主推</span></h3><div class="info-card"><h4>品牌力：电商渠道国产巧克力连续多年销冠，年销售额突破3亿</h4><p><strong>利润：</strong>单颗0.3元拿货→卖0.5元，毛利率33%-40%。</p><p><strong>包装：</strong>独家定制，红色/金色婚庆专属卷膜，多款外盒对标费列罗/歌帝梵。</p><p><strong>口感：</strong>七分甜三分苦，甜度适中不腻。</p><p><strong>定价：</strong>散称27元/斤 | 2枚装1.5元 | 4枚装2.8元 | 6枚装4元 | 8枚装5元</p><p><strong>政策：</strong>箱规拿货送盒子（1:0.5配盒）| 1件包邮 | 发朋友圈/小红书送样品</p></div><h3>太丰 — 牛肉干 <span class="tag tag-hot">百年老字号</span></h3><div class="info-card"><h4>始于1931年，国内肉制品零食头部品牌</h4><p><strong>利润：</strong>散装拿货3.2元/包(15-20g)→卖5-6元，同克重成本低30%。</p><p><strong>口味：</strong>先卤后烤，微湿润偏甜口。</p><p><strong>定价：</strong>散装3.2元 | 单包盒装3.8元 | 两包盒装5.8元</p></div><h3>茶颜悦色 — 饼干 <span class="tag tag-star">国民顶流茶饮IP</span></h3><div class="info-card"><h4>小红书伴手礼爆款常客</h4><p><strong>品类：</strong>黄油曲奇/芝士夹心/面包丁/桃巧儿 — 4大爆款</p><p><strong>利润：</strong>1.5-2倍定价，毛利48%-54%。拿货2.3-3.5元→卖4.5-7元。</p></div><h3>法丽兹 — 夹心曲奇</h3><div class="info-card"><h4>夹心曲奇品类开创者、国际美味奖得主</h4><p><strong>利润：</strong>1.5-2倍定价，拿货2.1-3.2元→卖4-6.5元。</p><p><strong>竞对：</strong>皇冠为标品流通品，法丽兹盒型丰富利润高。</p></div><h3>巧妈妈 — 布丁</h3><div class="info-card"><h4>国内布丁类目第一，11年销冠</h4><p>单枚装2.6元→卖3.5元 | 两枚装4.8元。毛利25%-30%。0反式脂肪酸。</p></div><h3>梅见 — 青梅酒 <span class="tag tag-hot">独家定制</span></h3><div class="info-card"><h4>国内青梅酒市占率第一，婚礼纪累计销量超100万瓶</h4><p>红梅见：婚庆渠道独家定制款，1.8倍定价。白梅见/红梅见 288元/箱。毛利23%-34%。</p></div><h3>霸王茶姬 — 茶</h3><div class="info-card"><h4>新中式茶饮头部，"伯牙绝弦"累计12.5亿杯</h4><p>1.2-1.5倍定价，单片4.5元 | 2片装亚克力盒10.8元。</p></div><h3>更多主推品速览</h3><table class="compare-table"><tr><th>品牌</th><th>品类</th><th>拿货价</th><th>建议售价</th><th>毛利</th></tr><tr><td>星巴克</td><td>咖啡</td><td>4.5元/枚</td><td>1.2倍</td><td>~20%</td></tr><tr><td>costa</td><td>咖啡</td><td>挂耳2片5.8元</td><td>1.2-1.5倍</td><td>高于星巴克</td></tr><tr><td>乐乐茶</td><td>茶</td><td>0.6-3.5元</td><td>2-3倍</td><td>高毛利</td></tr><tr><td>小山弄</td><td>养生茶</td><td>2片2.8元</td><td>2倍</td><td>高毛利</td></tr><tr><td>劲仔</td><td>鹌鹑蛋</td><td>0.45元/枚</td><td>翻倍</td><td>40%+</td></tr><tr><td>洽洽</td><td>每日坚果/花生</td><td>1.5元/包</td><td>2倍</td><td>高毛利</td></tr><tr><td>仙之宝</td><td>果冻（奶龙IP）</td><td>0.95元/个</td><td>2倍</td><td>高毛利</td></tr><tr><td>tafe</td><td>饼干（山姆同款）</td><td>1.3-3.2元</td><td>1.5-2倍</td><td>高毛利</td></tr><tr><td>韩宝莉</td><td>牙膏</td><td>7.5元/支</td><td>19.9元</td><td>50%+</td></tr><tr><td>中宝果干</td><td>芒果干</td><td>1.5元/包</td><td>2.5元</td><td>40%</td></tr></table>`,
+
+presale: `<h2>售前话术 — 商品问题 & 价格与合作</h2><h3>商品问题</h3><p><strong>客户常见问题：</strong>产品种类少、能否免费提供样品、是否正品/二包产品、产品容易下架、新品卖不出去</p><p><strong>核心诉求：</strong>匹配需求、验证品质、规避采购风险、保障供货稳定、控制试错成本</p><p><strong>解决方案：</strong>协同招商找品开品 + 协同运营商讨活动 + 适当搭赠样品 + 提供资质证明+退换方案 + 提前告知二包情况 + 快下架提前预警+替代推荐 + 深入了解客户需求精准推荐</p><h3>价格与合作问题</h3><p><strong>客户常见问题：</strong>价格太贵、批量折扣价、起订量、运费计算、能否包邮、区域独家供货、能否开票</p><p><strong>核心诉求：</strong>控制采购成本、追求性价比、明确费用构成、争取独家权益、降低合作风险</p><p><strong>解决方案：</strong>宣导阶梯折扣政策 + 同步运费计价标准+包邮方案 + 开票标准+类目说明 + 明确区域独家供货模式</p><h3>关键话术示例</h3><div class="info-card"><h4>场景：客户说"价格太贵，不如自己拿货渠道便宜"</h4><p><strong>费列罗/德芙等通货贵：</strong>"老板，通货我们跟厂家拿货价和当地经销商差不多。但旺季备货稳定性更好。而且通货利润薄，我们主要靠独家品赚钱，推荐几款本地拿不到的给您试试？"</p><p><strong>梅见电商有券：</strong>"电商有券时单瓶便宜，但多拿几瓶？我们批发价按整箱算更便宜，而且最新批次。"</p><p><strong>当地有定制款：</strong>"定量装价格做到一块五，比罐装便宜很多。还有独家包装版本。差不多价格我们还能开发票、支持溯源。"</p></div><div class="info-card"><h4>场景：客户说"本地经销商当天送货、免费送样"</h4><p><strong>第一步：</strong>探寻外地拿货习惯</p><p><strong>第二步：</strong>引导说出外地拿货痛点</p><p><strong>第三步：</strong>回收当地经销商情况</p><p><strong>第四步：</strong>针对性推荐独家品</p></div><div class="info-card"><h4>场景：客户说"淡季不考虑拿样"</h4><p><strong>抢先机：</strong>淡季正是布局好时候</p><p><strong>降成本：</strong>淡季优惠力度大</p><p><strong>时间差：</strong>上架测试需要1-2周</p></div><div class="info-card"><h4>场景：客户说"独家品要自己包，麻烦耗时"</h4><p>"老板，统一包好成本偏高。平铺发货不容易货损。淡季节约人工费，旺季来不及加手工费仓库可代包。"</p></div>`,
+
+insale: `<h2>售中话术 — 流程操作 & 物流仓储 & 资质</h2><h3>流程操作问题</h3><p><strong>客户问题：</strong>不会下载软件/下单、订单改价/取消流程麻烦</p><p><strong>解决方案：</strong>制作流程视频教程 + 专人协助</p><div class="info-card"><h4>不想下载软件，想要小程序？</h4><p>"小程序兼容性没有软件好，软件支持支付宝、微信、信用卡支付，更便捷。"</p></div><h3>物流与仓储问题</h3><p><strong>客户问题：</strong>发什么快递/能否指定、时效多久、运费能否到付、易碎品防破损、多产品能否合并包裹</p><p><strong>解决方案：</strong>提前告知发货时效和快递公司；易碎品防震包装；多包裹同步物流单号</p><div class="info-card"><h4>运费贵还不包邮？</h4><p>"平常满1500包邮，9月/4月活动期间满1000包邮。运费按重量体积计算在合理范围，公司跟物流快递合作给到最低价。"</p></div><div class="info-card"><h4>急单怕物流不能保证时间？</h4><p>"行业大部分急单是备货时效问题。建议每月订单提前发给销售确定备货时间。江浙皖快递两天左右，山东/华中/川渝3-5天。加急当天4点前下单当天发出。"</p></div><h3>资质问题</h3><p><strong>客户问题：</strong>能否提供食品经营许可证/质检报告、能否开发票、产品保质期能否保证</p><p><strong>解决方案：</strong>备资质文件包随时提供 + 满足开票需求 + 产品效期管控与赔付标准</p>`,
+
+aftersale: `<h2>售后话术 — 质量订单 & 服务响应 & 合作复盘</h2><h3>质量与订单问题</h3><p><strong>客户问题：</strong>破损/变质/漏发、退换货/退款、少发/错发、发票开错</p><p><strong>解决方案：</strong>取证标准+补发补偿 + 退换货政策+特殊协商 + 发票重开</p><h3>服务与响应问题</h3><p><strong>客户问题：</strong>售后多久回复、长期合作有专属服务吗、合作问题找谁反馈、多久能解决</p><p><strong>解决方案：</strong>及时响应+多渠道反馈+分级处理 + 专属对接人+大客户通道 + 反馈时效承诺+优先处理</p><h3>合作复盘问题</h3><p><strong>客户问题：</strong>滞销品能退吗、产品缺货能快速补货吗、库存如何预警</p><p><strong>解决方案：</strong>滞销品优先协调调货→仓库沟通退换货 + 库存预警群（低于安全线即时通知）+ 缺货同步采购及时补货</p><div class="info-card"><h4>买多了不能退货？</h4><p>"批发不支持无理由退货。实在用不了要退可另外沟通，卖不掉我们可以帮助在当地卖一下。"</p></div>`
+};
+
+const practiceScenarios = [
+  {phase:'presale',tag:'售前',tagClass:'scenario-presale',question:'老板说："我看过你们价格，费列罗和德芙都比我自己拿货渠道贵，你们价格不行啊。"',hint:'先确认具体哪些品贵，区分通货和独家品，引导关注独家品利润。',modelAnswer:'老板，您说的是哪几款商品贵？我帮您看看。像费列罗、德芙这种通货，我们跟厂家拿货价格确实和您当地经销商差不多。但到了旺季，我们的备货稳定性和时效可能更好。而且通货本身利润薄，我们主要靠独家品赚钱，您要是有兴趣，我推荐几款本地拿不到的独家品给您试试？比如诺梵巧克力，独家定制婚庆包装，利润比德芙高多了。'},
+  {phase:'presale',tag:'售前',tagClass:'scenario-presale',question:'客户说："现在淡季，不考虑拿样品，等快旺季了再说。"',hint:'从抢先机、降成本、时间差三个角度说服。',modelAnswer:'老板，您说得对，淡季确实很多同行都放慢了节奏。但这正是布局的好时候——现在拿样成本低、样品活动多，而且您拿到样品后需要时间测试、上架。等到旺季再拿样，别人已经开卖了。正因为是淡季，我们才有力度更大的优惠活动，现在拿样品不仅包邮，还有淡季专属折扣。'},
+  {phase:'presale',tag:'售前',tagClass:'scenario-presale',question:'商家说："本地经销商都是当天送货、不用运费、样品直接送过来的，付费拿样品就不考虑了。"',hint:'四步走：探寻外地拿货习惯→引出外地拿货痛点→回收本地经销商信息→针对性推荐独家品。',modelAnswer:'老板，我理解本地拿货确实方便。想问一下，您平时会不会从外地拿货？比如一些当地没有的网红品、新奇特产品？如果会，那您一定遇到过物流慢、售后难的问题吧？我们就是解决这个痛点的——全品类、可溯源、物流稳定、售后有保障。像霸王茶姬茶包、山姆同款饼干、小山弄养生茶这些独家品，本地是拿不到的。您要不先拿几个样品试试，我帮您包邮。'},
+  {phase:'presale',tag:'售前',tagClass:'scenario-presale',question:'客户说："你们独家品还要自己包，太麻烦了，又耗时。"',hint:'说明自行包装的成本优势，区分淡旺季方案。',modelAnswer:'老板，如果我们统一都包好了，成本会偏高，咱们这个行业大部分老板还是喜欢自己包，其实成本更低，而且平铺发货不容易有货损，我们这样做也是减少你们货损来回补货的时间。自己包淡季的时候能节约人工费，旺季来不及加一些手工费仓库可以代包。'},
+  {phase:'insale',tag:'售中',tagClass:'scenario-insale',question:'老板说："你们家运费太贵了，还不包邮！"',hint:'说明满额包邮政策和运费合理性。',modelAnswer:'运费是这样的，我们现在平常是满1500包邮，9月4月做活动的时候会有满1000包邮活动。运费我们也都是在合理范围内的，都是按照重量体积计算的，肯定比你自己买东西寄东西运费便宜，因为我们也是批发商，公司跟市面上的物流快递都有合作，都是最低价给到客户的。'},
+  {phase:'insale',tag:'售中',tagClass:'scenario-insale',question:'客户有个急单，担心外地发货物流不能保证时间，不敢从外地拿货。',hint:'说明不同区域时效和加急处理方案，建议提前备货。',modelAnswer:'行业大部分急单不是因为客户很急，是因为备货时效性问题，建议把每个月的订单提前发给销售，帮忙确定什么时候备货合理；其次江浙皖快递两天左右，山东、华中、川渝等地区3-5天，加急当天四点以前下单当天都能发出。伴手礼一般本地都没有货源，建议提前备货。'},
+  {phase:'aftersale',tag:'售后',tagClass:'scenario-aftersale',question:'客户收到货发现有几包破损和漏发，很生气地来找你。',hint:'先安抚情绪→确认取证→补发补偿方案。',modelAnswer:'老板，非常抱歉给您添麻烦了！您先别急，我马上帮您处理。麻烦您拍一下破损产品的照片发给我，我们这边核实后第一时间给您补发，运费全部由我们承担。以后收货如果有任何问题，您随时联系我，我们有专门的售后通道，保证快速解决。'},
+  {phase:'aftersale',tag:'售后',tagClass:'scenario-aftersale',question:'老客户说："进了几款产品卖不动，能不能退？"',hint:'先协调调货，再考虑退换，体现长期合作的诚意。',modelAnswer:'老板，批发一般不支持无理由退货的。不过咱们合作这么久，我帮您想想办法——您先把滞销的品告诉我，我看看能不能帮您在当地其他店铺之间协调调货。如果实在调不动，我再和仓库沟通看看能不能特殊处理退换货。另外我们建立了库存预警群，以后低于安全线即时通知，缺货同步采购及时补货，避免压货。'}
+];
+
+const examQuestions = [
+  {type:'单选题',question:'货员通是哪个公司旗下的一站式喜糖伴手礼B2B供应链平台？',options:['美团','婚礼纪','阿里巴巴','京东'],answer:1},
+  {type:'单选题',question:'喜铺的主要客户画像是什么？',options:['90后年轻人，注重服务体验','年龄40+，夫妻店为主，思维传统','高端连锁品牌，全国加盟','电商平台，纯线上经营'],answer:1},
+  {type:'单选题',question:'伴手礼的毛利率一般在什么范围？',options:['10-20%','20-30%','40-60%','60-80%'],answer:2},
+  {type:'单选题',question:'以下哪个不是货员通相比1688的优势？',options:['正品保障','C端比价多、价格透明','效期稳定','本地服务支持'],answer:1},
+  {type:'单选题',question:'诺梵巧克力散称的拿货价是多少？',options:['17元/斤','27元/斤','37元/斤','47元/斤'],answer:1},
+  {type:'单选题',question:'太丰牛肉干对比母亲牛肉干的核心优势是什么？',options:['品牌更知名','价格更低','同克重成本低30%，利润更高','包装更好看'],answer:2},
+  {type:'单选题',question:'货员通运费满多少包邮（平常）？',options:['满500包邮','满1000包邮','满1500包邮','满2000包邮'],answer:2},
+  {type:'单选题',question:'面对客户说"淡季不考虑拿样"，以下哪个不是正确的应对角度？',options:['抢先机——现在布局旺季开卖','降成本——淡季优惠力度大','时间差——上架测试需要时间','推荐更贵的产品弥补淡季损失'],answer:3},
+  {type:'单选题',question:'梅见酒在婚礼纪的累计销量达到多少？',options:['50万瓶','100万瓶以上','500万瓶','1000万瓶'],answer:1},
+  {type:'单选题',question:'面对客户说"价格比1688贵"，正确的应对方式是什么？',options:['直接降价','否认价格差异','请发1688链接核对效期，建议多拿独家品','说1688都是假货'],answer:2},
+  {type:'单选题',question:'货员通平台大约有多少种商品？多少个合作商家？',options:['1000+商品，5000+商家','2000+商品，10000+商家','5000+商品，20000+商家','10000+商品，50000+商家'],answer:1},
+  {type:'单选题',question:'以下哪种产品类型毛利最高？',options:['桌糖（喜糖盒装）','通货巧克力','伴手礼','白牌糖果'],answer:2},
+  {type:'单选题',question:'伴手礼店拜访转化率最高可达多少？',options:['20-30%','40-50%','50-60%','80%'],answer:3},
+  {type:'单选题',question:'霸王茶姬"伯牙绝弦"累计销售突破多少杯？',options:['1.5亿杯','6亿杯','12.5亿杯','20亿杯'],answer:2},
+  {type:'多选题',question:'以下哪些是货员通的独家主推品？（多选）',options:['诺梵巧克力','费列罗T3','太丰牛肉干','茶颜悦色饼干','德芙4.5g'],answer:[0,2,3]},
+  {type:'多选题',question:'面对客户说"产品价格太贵"，需要区分哪些情况？（多选）',options:['通货价格高于客户拿货价','电商有券时单瓶便宜','当地经销商有同款定制','确实某款价格高于客户渠道'],answer:[0,1,2,3]},
+  {type:'判断题',question:'货员通支持给商家开具增值税专用发票。',answer:0},
+  {type:'判断题',question:'喜铺的毛利一般高于伴手礼店。',answer:1},
+  {type:'判断题',question:'货员通的诺梵巧克力是独家定制婚庆包装，无C端比价。',answer:0},
+  {type:'判断题',question:'面对客户急单，应该建议客户去本地拿货而非等待外地发货。',answer:1}
+];
+
+// ==================== KNOWLEDGE MODULE ====================
+const knowledgeNav = document.getElementById('knowledgeNav');
+const knowledgeContent = document.getElementById('knowledgeContent');
+
+knowledgeNav.addEventListener('click', function(e) {
+  if (e.target.classList.contains('knowledge-nav-item')) {
+    document.querySelectorAll('.knowledge-nav-item').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    knowledgeContent.innerHTML = knowledgeData[e.target.dataset.section];
+    knowledgeContent.scrollTop = 0;
+  }
+});
+
+// ==================== PRACTICE MODULE ====================
+let currentPracticeIndex = 0;
+let practiceCompleted = [];
+let practiceAnswers = {};
+
+async function loadPracticeFromAPI() {
+  const { status, data } = await api('/api/practice');
+  if (status === 200) {
+    practiceCompleted = data.completed || [];
+    currentPracticeIndex = data.currentIndex || 0;
+    practiceAnswers = data.answers || {};
+  }
+}
+
+async function savePracticeToAPI() {
+  await api('/api/practice', {
+    method: 'POST',
+    body: JSON.stringify({ completed: practiceCompleted, currentIndex: currentPracticeIndex, answers: practiceAnswers })
+  });
+}
+
+async function loadAndRenderPractice() {
+  await loadPracticeFromAPI();
+  renderPractice();
+}
+
+function renderPractice() {
+  const card = document.getElementById('practiceCard');
+  if (currentPracticeIndex >= practiceScenarios.length) {
+    card.innerHTML = `<div class="practice-card" style="text-align:center;padding:60px 28px"><div style="font-size:48px;margin-bottom:16px">🎉</div><h3 style="margin-bottom:8px">全部场景练习完成！</h3><p style="color:var(--text-secondary);margin-bottom:20px">你已经练习了全部${practiceScenarios.length}个场景</p><button class="btn btn-primary" onclick="resetPractice()">再来一轮</button></div>`;
+    return;
+  }
+  const s = practiceScenarios[currentPracticeIndex];
+  const isCompleted = practiceCompleted.includes(currentPracticeIndex);
+  const savedAnswer = practiceAnswers[currentPracticeIndex] || '';
+  card.innerHTML = `<div class="practice-card">
+    <span class="scenario-tag ${s.tagClass}">${s.tag} · 场景 ${currentPracticeIndex + 1}/${practiceScenarios.length}</span>
+    <div class="customer-question"><p>${s.question}</p></div>
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">💡 提示：${s.hint}</div>
+    <div class="answer-area"><textarea id="practiceAnswer" placeholder="在此输入你的回答话术..." ${isCompleted?'disabled':''}>${isCompleted ? savedAnswer : ''}</textarea></div>
+    ${!isCompleted ? `<div class="practice-actions"><button class="btn btn-primary" onclick="submitPractice()">提交回答</button><button class="btn btn-secondary" onclick="showModelAnswer()">查看参考答案</button></div>` : `<div class="feedback-badge feedback-good">✅ 已完成</div>`}
+    <div class="model-answer" id="modelAnswer"><h4>参考答案：</h4><p>${s.modelAnswer}</p></div>
+    <div class="practice-nav-row">
+      <button class="btn btn-secondary" onclick="prevPractice()" ${currentPracticeIndex===0?'disabled':''}>← 上一题</button>
+      <span style="color:var(--text-secondary);font-size:13px">${currentPracticeIndex+1} / ${practiceScenarios.length}</span>
+      ${isCompleted ? `<button class="btn btn-primary" onclick="nextPractice()">下一题 →</button>` : ''}
+    </div></div>`;
+  updatePracticeStats();
+}
+
+async function submitPractice() {
+  const answer = document.getElementById('practiceAnswer').value.trim();
+  if (!answer) { alert('请先输入你的回答话术'); return; }
+  practiceAnswers[currentPracticeIndex] = answer;
+  if (!practiceCompleted.includes(currentPracticeIndex)) practiceCompleted.push(currentPracticeIndex);
+
+  await api('/api/practice/answer', {
+    method: 'POST',
+    body: JSON.stringify({ sceneIndex: currentPracticeIndex, answer })
+  });
+  await savePracticeToAPI();
+
+  document.getElementById('modelAnswer').classList.add('show');
+  updatePracticeStats();
+  const row = document.querySelector('.practice-nav-row');
+  if (row && !row.querySelector('.btn-primary')) {
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn btn-primary';
+    nextBtn.textContent = '下一题 →';
+    nextBtn.onclick = nextPractice;
+    row.appendChild(nextBtn);
+  }
+}
+
+function showModelAnswer() { document.getElementById('modelAnswer').classList.add('show'); }
+async function nextPractice() { currentPracticeIndex++; await savePracticeToAPI(); renderPractice(); }
+async function prevPractice() { if(currentPracticeIndex>0){currentPracticeIndex--; await savePracticeToAPI(); renderPractice();} }
+async function resetPractice() { currentPracticeIndex=0; practiceCompleted=[]; practiceAnswers={}; await savePracticeToAPI(); renderPractice(); }
+
+function updatePracticeStats() {
+  document.getElementById('practiceDone').textContent = practiceCompleted.length;
+  document.getElementById('practiceProgress').style.width = ((practiceCompleted.length/practiceScenarios.length)*100)+'%';
+}
+
+// ==================== EXAM MODULE ====================
+let examStarted = false, examSubmitted = false, userAnswers = {};
+let previousExamResult = null;
+
+async function loadExamFromAPI() {
+  const { status, data } = await api('/api/exam');
+  if (status === 200 && data.result) previousExamResult = data.result;
+}
+
+async function saveExamToAPI(score, correct, total, passed) {
+  await api('/api/exam', {
+    method: 'POST',
+    body: JSON.stringify({ score, correct, total, passed })
+  });
+}
+
+async function renderExam() {
+  await loadExamFromAPI();
+  const container = document.getElementById('examContainer');
+  if (!examStarted) {
+    const prevInfo = previousExamResult ? `<div class="info-card" style="text-align:center;margin-bottom:16px"><p>上次考试：<strong>${previousExamResult.score}/${previousExamResult.total}</strong>（${Math.round(previousExamResult.score/previousExamResult.total*100)}分） · ${previousExamResult.passed ? '<span style="color:var(--success)">已通过 ✓</span>' : '<span style="color:var(--danger)">未通过</span>'} · ${new Date(previousExamResult.date).toLocaleString('zh-CN')}</p></div>` : '';
+    container.innerHTML = `<div class="exam-intro"><div style="font-size:56px;margin-bottom:16px">📝</div><h2>婚品业务通关考试</h2><p>共 ${examQuestions.length} 题 | 包含单选、多选、判断</p><p>满分 100 分，80 分及格</p>${prevInfo}<p style="margin-top:16px;color:var(--text-secondary)">建议先完成「知识学习」和「模拟练习」再参加考试</p><button class="btn btn-primary" style="margin-top:20px;font-size:16px;padding:14px 40px" onclick="startExam()">开始考试</button></div>`;return;
+  }
+  if (examSubmitted) return;
+  let html = '<div style="margin-bottom:20px"><div class="progress-bar"><div class="progress-fill" id="examProgress" style="width:0%"></div></div></div>';
+  examQuestions.forEach((q,i)=>{
+    html += `<div class="exam-question" id="q${i}"><div class="q-type">${q.type} · 第 ${i+1} 题</div><h4>${i+1}. ${q.question}</h4>`;
+    if(q.type==='判断题'){
+      html += `<button class="option" onclick="selectOption(${i},0)">✅ 正确</button><button class="option" onclick="selectOption(${i},1)">❌ 错误</button>`;
+    }else if(q.type==='多选题'){
+      q.options.forEach((opt,j)=>{const sel=userAnswers[i]&&userAnswers[i].includes(j);html+=`<button class="option${sel?' selected':''}" id="opt${i}_${j}" onclick="selectMultiOption(${i},${j})">${String.fromCharCode(65+j)}. ${opt}</button>`;});
+    }else{
+      q.options.forEach((opt,j)=>{html+=`<button class="option${userAnswers[i]===j?' selected':''}" id="opt${i}_${j}" onclick="selectOption(${i},${j})">${String.fromCharCode(65+j)}. ${opt}</button>`;});
+    }
+    html+='</div>';
+  });
+  html += `<div style="text-align:center;margin-top:20px"><button class="btn btn-primary" style="font-size:16px;padding:14px 40px" onclick="submitExam()">提交答卷</button></div>`;
+  container.innerHTML = html;
+}
+
+function startExam() { examStarted=true; userAnswers={}; renderExam(); }
+function selectOption(qIdx,oIdx){userAnswers[qIdx]=oIdx;const q=document.getElementById('q'+qIdx);if(q)q.querySelectorAll('.option').forEach((e,j)=>e.classList.toggle('selected',j===oIdx));updateExamProgress();}
+function selectMultiOption(qIdx,oIdx){if(!userAnswers[qIdx])userAnswers[qIdx]=[];const i=userAnswers[qIdx].indexOf(oIdx);i>=0?userAnswers[qIdx].splice(i,1):userAnswers[qIdx].push(oIdx);const e=document.getElementById('opt'+qIdx+'_'+oIdx);if(e)e.classList.toggle('selected');updateExamProgress();}
+function updateExamProgress(){const a=Object.keys(userAnswers).filter(k=>{const v=userAnswers[k];return v!==undefined&&(Array.isArray(v)?v.length>0:true);}).length;const b=document.getElementById('examProgress');if(b)b.style.width=((a/examQuestions.length)*100)+'%';}
+
+async function submitExam() {
+  const unanswered = examQuestions.filter((q,i)=>{const a=userAnswers[i];return a===undefined||(Array.isArray(a)&&a.length===0);});
+  if(unanswered.length>0){if(!confirm(`还有 ${unanswered.length} 题未作答，确定提交吗？`))return;}
+  let score=0,correctCount=0;
+  examQuestions.forEach((q,i)=>{
+    let isCorrect=false;
+    if(q.type==='多选题'){isCorrect=q.answer.sort().join(',')===(userAnswers[i]||[]).sort().join(',');}else{isCorrect=userAnswers[i]===q.answer;}
+    if(isCorrect){score++;correctCount++;}
+  });
+  const pct=Math.round((score/examQuestions.length)*100),passed=pct>=80;
+  await saveExamToAPI(score,correctCount,examQuestions.length,passed);
+
+  let html='';
+  examQuestions.forEach((q,i)=>{
+    const ua=userAnswers[i];let isCorrect=false;
+    if(q.type==='多选题'){isCorrect=q.answer.sort().join(',')===(ua||[]).sort().join(',');}else{isCorrect=ua===q.answer;}
+    html+=`<div class="exam-question"><div class="q-type">${q.type} · 第 ${i+1} 题 ${isCorrect?'✅':'❌'}</div><h4>${i+1}. ${q.question}</h4>`;
+    if(q.type==='判断题'){
+      html+=`<div class="option${q.answer===0?' correct':''}${ua===0&&!isCorrect?' wrong':''}">✅ 正确${q.answer===0?' ← 正确答案':''}</div><div class="option${q.answer===1?' correct':''}${ua===1&&!isCorrect?' wrong':''}">❌ 错误${q.answer===1?' ← 正确答案':''}</div>`;
+    }else if(q.type==='多选题'){
+      q.options.forEach((opt,j)=>{const ir=q.answer.includes(j),iu=(ua||[]).includes(j);let c='';if(ir&&iu)c='correct';else if(ir&&!iu)c='correct';else if(!ir&&iu)c='wrong';html+=`<div class="option ${c}">${String.fromCharCode(65+j)}. ${opt}${ir?' ✓':''}</div>`;});
+      html+=`<p style="font-size:13px;color:var(--success);margin-top:8px">正确答案：${q.answer.map(a=>String.fromCharCode(65+a)).join('、')}</p>`;
+    }else{
+      q.options.forEach((opt,j)=>{let c='';if(j===q.answer)c='correct';else if(j===ua&&!isCorrect)c='wrong';html+=`<div class="option ${c}">${String.fromCharCode(65+j)}. ${opt}</div>`;});
+      if(!isCorrect)html+=`<p style="font-size:13px;color:var(--success);margin-top:8px">正确答案：${String.fromCharCode(65+q.answer)}</p>`;
+    }
+    html+='</div>';
+  });
+  document.getElementById('examContainer').innerHTML = `<div class="exam-result"><div style="font-size:48px">${passed?'🎉':'📚'}</div><div class="score">${pct}<span style="font-size:24px;color:var(--text-secondary)">分</span></div><div class="grade ${passed?'grade-pass':'grade-fail'}">${passed?'恭喜通过！':'未通过，继续加油！'}</div><p style="color:var(--text-secondary);margin:8px 0">答对 ${correctCount} / ${examQuestions.length} 题</p>${!passed?'<button class="btn btn-primary" style="margin-top:16px" onclick="retryExam()">重新考试</button>':''}</div><h3 style="margin:20px 0 12px">答题详情</h3>${html}`;
+  examSubmitted=true;
+}
+
+function retryExam(){examStarted=true;examSubmitted=false;userAnswers={};renderExam();}
+
+// ==================== ADMIN MODULE ====================
+async function renderAdminDashboard() {
+  const { status: s1, data: stats } = await api('/api/admin/stats');
+  const { status: s2, data: traineesData } = await api('/api/admin/trainees');
+
+  if (s1 !== 200 || s2 !== 200) {
+    document.getElementById('adminDashboard').innerHTML = '<div class="empty-state"><p>加载失败，请刷新重试</p></div>';
+    return;
+  }
+
+  const trainees = traineesData.trainees || [];
+
+  let html = `<h2>管理后台</h2>
+    <div class="admin-stats">
+      <div class="stat-box"><div class="stat-num">${stats.totalTrainees}</div><div class="stat-label">学员总数</div></div>
+      <div class="stat-box"><div class="stat-num">${stats.passed}</div><div class="stat-label">考试通过</div></div>
+      <div class="stat-box"><div class="stat-num">${stats.avgScore}分</div><div class="stat-label">平均分</div></div>
+      <div class="stat-box"><div class="stat-num">${stats.practiced}</div><div class="stat-label">已开始练习</div></div>
+    </div>`;
+
+  html += `<div class="admin-section"><h3>学员进度总览</h3>`;
+  if (trainees.length === 0) {
+    html += `<div class="empty-state"><div class="icon">📭</div><p>暂无学员，等待注册或手动添加</p></div>`;
+  } else {
+    html += `<table class="trainee-table"><tr><th>姓名</th><th>账号</th><th>练习进度</th><th>考试分数</th><th>状态</th><th>最近考试</th><th>操作</th></tr>`;
+    trainees.forEach(t => {
+      const pct = t.exam ? t.exam.pct : null;
+      const status = t.exam ? (t.exam.passed ? 'passed' : 'fail') : 'none';
+      const statusText = t.exam ? (t.exam.passed ? '已通过' : '未通过') : '未考试';
+      const dateStr = t.exam ? new Date(t.exam.date).toLocaleDateString('zh-CN') : '-';
+      html += `<tr>
+        <td><strong>${t.name||t.username}</strong></td>
+        <td>${t.username}</td>
+        <td>${t.practice.completed}/${t.practice.total} 场景</td>
+        <td>${pct!==null ? pct+'分' : '-'}</td>
+        <td><span class="status-dot status-${status}"></span>${statusText}</td>
+        <td>${dateStr}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteTrainee('${t.username}')">删除</button></td>
+      </tr>`;
+    });
+    html += `</table>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="admin-section"><h3>添加学员</h3>
+    <div class="add-trainee-form">
+      <input type="text" id="newTraineeName" placeholder="学员姓名">
+      <input type="text" id="newTraineeUser" placeholder="登录账号">
+      <input type="password" id="newTraineePass" placeholder="登录密码">
+      <button class="btn btn-primary" onclick="addTrainee()">添加学员</button>
+    </div>
+    <div id="addTraineeMsg" style="margin-top:8px;font-size:13px"></div>
+  </div>`;
+
+  html += `<div class="admin-section"><h3>管理员设置</h3>
+    <div class="add-trainee-form">
+      <input type="password" id="newAdminPass" placeholder="新管理员密码">
+      <button class="btn btn-primary" onclick="changeAdminPass()">修改管理员密码</button>
+    </div>
+    <div id="adminPassMsg" style="margin-top:8px;font-size:13px"></div>
+  </div>`;
+
+  document.getElementById('adminDashboard').innerHTML = html;
+}
+
+async function addTrainee() {
+  const name = document.getElementById('newTraineeName').value.trim();
+  const username = document.getElementById('newTraineeUser').value.trim();
+  const password = document.getElementById('newTraineePass').value.trim();
+  const msg = document.getElementById('addTraineeMsg');
+
+  if (!name || !username || !password) { msg.innerHTML = '<span style="color:var(--danger)">请填写完整信息</span>'; return; }
+
+  const { status, data } = await api('/api/admin/trainees', {
+    method: 'POST',
+    body: JSON.stringify({ name, username, password })
+  });
+
+  if (status === 200) {
+    msg.innerHTML = '<span style="color:var(--success)">✅ 学员添加成功！</span>';
+    document.getElementById('newTraineeName').value = '';
+    document.getElementById('newTraineeUser').value = '';
+    document.getElementById('newTraineePass').value = '';
+    renderAdminDashboard();
+  } else {
+    msg.innerHTML = `<span style="color:var(--danger)">${data.error}</span>`;
+  }
+}
+
+async function deleteTrainee(username) {
+  if (!confirm(`确定删除学员 "${username}" 吗？`)) return;
+  await api(`/api/admin/trainees/${encodeURIComponent(username)}`, { method: 'DELETE' });
+  renderAdminDashboard();
+}
+
+async function changeAdminPass() {
+  const newPass = document.getElementById('newAdminPass').value.trim();
+  const msg = document.getElementById('adminPassMsg');
+  if (!newPass) { msg.innerHTML = '<span style="color:var(--danger)">请输入新密码</span>'; return; }
+  if (newPass.length < 4) { msg.innerHTML = '<span style="color:var(--danger)">密码至少4位</span>'; return; }
+
+  const { status, data } = await api('/api/admin/password', {
+    method: 'PUT',
+    body: JSON.stringify({ newPassword: newPass })
+  });
+
+  if (status === 200) {
+    msg.innerHTML = '<span style="color:var(--success)">✅ 密码已更新！</span>';
+    document.getElementById('newAdminPass').value = '';
+  } else {
+    msg.innerHTML = `<span style="color:var(--danger)">${data.error}</span>`;
+  }
+}
+
+// ==================== TAB SWITCHING ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', async function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('panel-' + this.dataset.panel).classList.add('active');
+    if (this.dataset.panel === 'practice' && currentUser) { await loadAndRenderPractice(); }
+    if (this.dataset.panel === 'exam' && currentUser) await renderExam();
+    if (this.dataset.panel === 'admin' && currentUser?.role === 'admin') await renderAdminDashboard();
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "hunpin_training",
+  "version": "1.0.0",
+  "description": "婚品新人训工具",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "ioredis": "^5.4.1"
+  }
+}
